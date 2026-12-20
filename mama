@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Mama ❤️</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, #ffe0ef, #f6a9ce, #ffdaeb);
+  font-family: Tahoma, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #a50052;
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 600px;
+  padding: 35px 22px;
+  margin: 30px auto;
+  text-align: center;
+  background: rgba(255,255,255,.82);
+  border: 3px solid #ff8abb;
+  border-radius: 30px;
+  box-shadow: 0 0 35px #ed6ba9;
+}
+
+h1 {
+  font-size: 35px;
+  color: #bd005d;
+  text-shadow: 0 0 12px #ff9bc9;
+}
+
+.question {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 30px 0;
+  color: #a50052;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 13px 0;
+  border: 2px solid #ed6ba9;
+  border-radius: 18px;
+  background: #fff0f7;
+  color: #a50052;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.option:hover {
+  background: #ffacd1;
+  transform: scale(1.04);
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: .8;
+}
+
+#message {
+  margin-top: 20px;
+  font-size: 22px;
+  font-weight: bold;
+  min-height: 35px;
+}
+
+.progress {
+  color: #c21866;
+  font-size: 17px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#final {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  width: 100%;
+  padding: 20px;
+}
+
+#final h1 {
+  font-size: clamp(38px, 9vw, 75px);
+  animation: heartbeat 1s infinite;
+  color: #ad0053;
+  text-shadow: 0 0 20px #ff72b7;
+}
+
+#final p {
+  font-size: 30px;
+  font-weight: bold;
+  color: #a50052;
+}
+
+@keyframes heartbeat {
+  50% { transform: scale(1.1); }
+}
+
+.flower {
+  position: fixed;
+  top: -60px;
+  z-index: 1;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(115vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.heart {
+  position: fixed;
+  z-index: 1;
+  color: #d00065;
+  font-size: 25px;
+  font-weight: bold;
+  animation: rise 5s linear forwards;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(20px) scale(.5);
+    opacity: 0;
+  }
+  20% { opacity: 1; }
+  to {
+    transform: translateY(-110vh) scale(1.5) rotate(20deg);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="quiz">
+
+  <h1>❤️ اختبار ماما ❤️</h1>
+
+  <div class="progress" id="progress">
+    السؤال 1 من 3
+  </div>
+
+  <div class="question" id="question">
+    مين أنا؟
+  </div>
+
+  <div id="options"></div>
+
+  <div id="message"></div>
+
+</div>
+
+<div id="final" class="hidden">
+  <h1>بحبك ماما كتيييير ❤️</h1>
+  <p>أنتِ أحلى ماما بالدنيا 🌹</p>
+  <p>🌸 💗 🌹 💕 🌷</p>
+  <h1>LOVE YOU MAMA</h1>
+</div>
+
+<script>
+
+const questions = [
+  {
+    question: "مين أنا؟ ❤️",
+    options: ["محمد", "فايز", "بابا"],
+    answer: 0
+  },
+  {
+    question: "متى تاريخ ميلادي؟ 🎂",
+    options: ["27/8/2009", "27/3/2003", "1/9/1974"],
+    answer: 0
+  },
+  {
+    question: "إيش أكلتي المفضلة؟ 🍽️",
+    options: ["منسف", "كبسة", "دوالي"],
+    answer: 2
+  }
+];
+
+let current = 0;
+let locked = false;
+let audioContext;
+
+function playCry() {
+  try {
+    audioContext = audioContext ||
+      new (window.AudioContext || window.webkitAudioContext)();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(480, audioContext.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(
+      180, audioContext.currentTime + 1
+    );
+
+    gain.gain.setValueAtTime(.0001, audioContext.currentTime);
+    gain.gain.linearRampToValueAtTime(
+      .08, audioContext.currentTime + .1
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      .0001, audioContext.currentTime + 1
+    );
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start();
+    osc.stop(audioContext.currentTime + 1);
+
+  } catch(e) {}
+}
+
+function sayLove(callback) {
+  if (!("speechSynthesis" in window)) {
+    setTimeout(callback, 900);
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance("Love you mama");
+  speech.lang = "en-US";
+  speech.rate = 0.85;
+  speech.pitch = 1.2;
+  speech.volume = 1;
+
+  speech.onend = callback;
+  speech.onerror = callback;
+
+  speechSynthesis.speak(speech);
+
+  setTimeout(callback, 3500);
+}
+
+function showQuestion() {
+  locked = false;
+
+  const q = questions[current];
+
+  document.getElementById("progress").innerText =
+    "السؤال " + (current + 1) + " من 3";
+
+  document.getElementById("question").innerText = q.question;
+
+  document.getElementById("message").innerText = "";
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.options.forEach((option, index) => {
+    const button = document.createElement("button");
+
+    button.className = "option";
+    button.innerText = option;
+
+    button.onclick = () => checkAnswer(index);
+
+    options.appendChild(button);
+  });
+}
+
+function checkAnswer(index) {
+  if (locked) return;
+
+  if (index === questions[current].answer) {
+    locked = true;
+
+    document.getElementById("message").innerText =
+      "صححح! ❤️🥰";
+
+    document.querySelectorAll(".option").forEach(b => {
+      b.disabled = true;
+    });
+
+    sayLove(() => {
+      current++;
+
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showFinal();
+      }
+    });
+
+  } else {
+    document.getElementById("message").innerText =
+      "غلط! حاولي مرة ثانية 😭💔";
+
+    playCry();
+  }
+}
+
+function showFinal() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("final").classList.remove("hidden");
+
+  document.body.style.background =
+    "linear-gradient(135deg,#ffb5d5,#ff5fa8,#ffd6e8)";
+
+  // ورود كثيرة
+  setInterval(() => {
+    const flowers = ["🌹", "🌷", "🌸", "🌺", "💐", "🌼"];
+
+    const flower = document.createElement("div");
+    flower.className = "flower";
+    flower.innerText =
+      flowers[Math.floor(Math.random() * flowers.length)];
+
+    flower.style.left = Math.random() * 100 + "vw";
+    flower.style.fontSize = (20 + Math.random() * 35) + "px";
+    flower.style.animationDuration = (4 + Math.random() * 5) + "s";
+
+    document.body.appendChild(flower);
+
+    setTimeout(() => flower.remove(), 10000);
+  }, 120);
+
+  // قلوب مكتوب عليها بحبك ماما
+  setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "❤️ بحبك ماما ❤️";
+
+    heart.style.left = Math.random() * 85 + "vw";
+    heart.style.bottom = "-50px";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 6000);
+  }, 350);
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
